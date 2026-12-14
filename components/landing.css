@@ -1,0 +1,836 @@
+.bank {
+  --content-max-width: 1550px;
+  --mega-max-width: 1600px;
+  --red: #db0011;
+  background: white;
+  color: #333;
+  font:
+    20px/1.5 Arial,
+    sans-serif;
+  min-height: 100vh;
+}
+.bank .bound {
+  width: 93%;
+  max-width: var(--content-max-width);
+  margin: auto;
+}
+.bank button,
+.bank nav a {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  border-radius: 0;
+}
+.bank a {
+  color: inherit;
+}
+.bank button:hover {
+  text-decoration: underline;
+}
+.bank svg {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.16em;
+}
+.bank .lucide-chevron-right {
+  color: var(--red);
+}
+.bank .red,
+.bank .utility a {
+  display: inline-block;
+  background: var(--red);
+  color: white;
+  padding: 13px 27px;
+  font-weight: 500;
+}
+.bank .red:hover {
+  background: #af0010;
+  text-decoration: none;
+}
+.bank .utility,
+.bank .legal {
+  background: #000;
+  color: white;
+}
+.bank .utility .bound,
+.bank nav .bound,
+.categories {
+  display: flex;
+  align-items: center;
+}
+.bank .utility {
+  font-size: 16px;
+  line-height: 1.15;
+}
+.utility button {
+  padding: 0 13px;
+  border-right: 1px solid #555;
+}
+.utility button:first-child {
+  padding-left: 0;
+  font-weight: bold;
+  position: relative;
+}
+.utility button:first-child:after {
+  content: "";
+  position: absolute;
+  bottom: -14px;
+  left: 25%;
+  border: 6px solid transparent;
+  border-bottom-color: white;
+}
+.utility span {
+  flex: 1;
+}
+.utility .lucide-chevron-right,
+footer .lucide-chevron-right {
+  color: white;
+}
+.bank nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: white;
+  box-shadow: 0 2px 5px #0003;
+}
+.bank nav .bound {
+  position: relative;
+  height: 104px;
+  gap: 24px;
+}
+.bank .wordmark {
+  display: block;
+  width: 14.2%;
+  position: relative;
+}
+.wordmark:after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 56%;
+  background: black;
+  mask: url(/logo.png) right center/227.273% 100% no-repeat;
+}
+.categories {
+  height: 100%;
+}
+.categories > div {
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+.categories > div + div:before {
+  content: "";
+  height: 50%;
+  border-left: 1px solid #eee;
+}
+.categories > div > button {
+  height: 100%;
+  font: 24px/1.25 Arial;
+  padding: 0 clamp(12px, 1.68vw, 32px);
+  white-space: nowrap;
+}
+.categories span {
+  display: block;
+  font-size: 16px;
+}
+.categories button[aria-expanded="true"],
+.mega {
+  background: #ededed;
+}
+.bank .menuToggle {
+  display: none;
+}
+.mega {
+  position: absolute;
+  inset: 95% -25px auto;
+  max-width: min(var(--mega-max-width), calc(100vw - 24px));
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: start;
+  padding: 30px 25px 44px 0;
+  max-height: calc(100dvh - 144px);
+  overflow: auto;
+  font: 18px/1.2 Arial;
+}
+.mega > div {
+  padding: 30px 12px 0 36px;
+}
+.mega > div:nth-child(-n + 2) {
+  border-right: 1px solid #ddd;
+}
+.mega > div:last-child {
+  background: #404040;
+  color: white;
+  margin-left: 25px;
+  padding-bottom: 36px;
+}
+.bank .mega h3 {
+  font-size: 20px;
+  font-weight: bold;
+  margin: 0 0 15px;
+}
+.mega button,
+.support button {
+  display: block;
+  margin: 0 0 16px 2px;
+}
+.mega > div > div + div {
+  margin-top: 34px;
+}
+.bank h1,
+.bank h2,
+.bank h3 {
+  font-weight: 400;
+  line-height: 1.16;
+  margin: 0;
+}
+.bank h1 {
+  font-size: 56px;
+}
+.bank h2,
+.shortcuts button,
+.features button {
+  font-size: 35px;
+  line-height: 1.22;
+}
+.bank h3,
+.connect button {
+  font-size: 28px;
+  margin-bottom: 24px;
+}
+.bank p {
+  margin: 12px 0;
+}
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: min(575px, 35vw);
+}
+.hero img {
+  position: absolute;
+  right: max(-24px, -1.55%);
+  width: 67.74%;
+  max-width: 1050px;
+  height: 100%;
+  object-fit: cover;
+}
+.hero > div {
+  width: 32%;
+  padding: 40px 0;
+}
+.hero .red {
+  margin-top: 8px;
+}
+.pair,
+.three,
+.shortcuts {
+  display: grid;
+  gap: 25px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.bank article {
+  background: white;
+  border: 1px solid #ddd;
+}
+.promos {
+  position: relative;
+  margin: -25px 0 65px;
+}
+.promos article,
+.features article > div {
+  padding: 20px 25px 28px;
+}
+.promos button,
+.advice button {
+  font-weight: bold;
+}
+.message {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 26px 28px 44px;
+  background: #e3eaf1;
+  border: 1px solid #526f89;
+}
+.message a {
+  text-decoration: underline;
+}
+.message button {
+  margin-left: auto;
+}
+.shortcuts {
+  grid-template-columns: repeat(4, 1fr);
+  row-gap: 50px;
+  margin: 48px 0;
+}
+.shortcuts svg,
+.features svg,
+.connect svg {
+  width: 0.85em;
+}
+.features {
+  margin-bottom: 50px;
+}
+.features img {
+  width: 100%;
+  height: auto;
+}
+.features article > div {
+  padding-top: 36px;
+}
+.features p {
+  margin: 36px 0 0;
+}
+.support {
+  margin: 24px 0 58px;
+  line-height: 1.2;
+}
+.support button {
+  margin: 0 0 12px;
+}
+.useful {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.useful:before {
+  content: "";
+  height: 26px;
+  border-left: 6px solid var(--red);
+}
+.docs {
+  margin: 48px 0;
+}
+.docs h3 {
+  margin-bottom: 50px;
+}
+.docs button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 38px;
+}
+.advice {
+  display: grid;
+  grid-template-columns: 24% 1fr;
+  gap: 22px;
+  margin-bottom: 50px;
+}
+.advice > svg,
+.advice > strong {
+  margin: auto;
+  width: 160px;
+  height: 160px;
+  stroke-width: 0.7;
+}
+.advice > strong {
+  font: bold 50px Arial;
+  color: #00514c;
+  height: auto;
+}
+.advice ul {
+  list-style: disc;
+  padding-left: 24px;
+  line-height: 2.1;
+}
+.connect,
+.bank footer .bound {
+  display: flex;
+  justify-content: space-between;
+}
+.connect {
+  border-top: 1px solid #ccc;
+  margin-top: 52px;
+  padding: 18px 0 60px;
+  align-items: end;
+}
+.connect button {
+  margin: 0;
+}
+.connect > div + div button {
+  background: #ec4158;
+  border-radius: 50%;
+  color: #fff;
+  width: 44px;
+  height: 44px;
+  text-align: center;
+  margin-left: 20px;
+}
+.connect button:nth-child(2) {
+  background: #426298 !important;
+}
+.connect button:nth-child(3) {
+  background: black !important;
+}
+.connect button:nth-child(4) {
+  background: #cf4400 !important;
+}
+.bank footer {
+  background: #404040;
+  color: white;
+  font: 18px/1.2 Arial;
+}
+.bank footer .bound {
+  padding: 36px 0;
+}
+.bank footer .bound > button {
+  display: flex;
+  width: 24%;
+  gap: 10px;
+  padding-right: 3%;
+  align-items: start;
+}
+.bank footer .bound > button + button {
+  border-left: 1px solid #aaa;
+  padding-left: 2%;
+}
+.bank footer button > svg {
+  flex: none;
+  font-size: 25px;
+  color: #aaa;
+}
+.bank footer b {
+  display: block;
+  font-size: 20px;
+  margin-bottom: 22px;
+}
+.bank .legal button {
+  margin-right: 12px;
+}
+.bank .legal p {
+  width: 40%;
+  text-align: right;
+  margin: 0;
+}
+.bank .legal .bound {
+  padding: 26px 0;
+}
+.bank .chat {
+  position: fixed;
+  bottom: 4px;
+  right: 6px;
+  border-radius: 50%;
+  background: black;
+  color: white;
+  width: 104px;
+  height: 104px;
+  text-align: center;
+  font-size: 24px;
+  box-shadow: 1px 3px 7px #0005;
+}
+.chat svg {
+  display: block;
+  margin: auto;
+  fill: white;
+}
+.bank dialog {
+  inset: 0;
+  height: fit-content;
+  box-shadow: none;
+  margin: auto;
+  padding: 32px;
+  max-width: min(440px, 95%);
+}
+.bank .categories > div > button:hover {
+  text-decoration: none;
+}
+.mega button:last-child {
+  margin-bottom: 0;
+}
+.bank dialog::backdrop {
+  background: #0007;
+}
+.bank.compact {
+  --content-max-width: 1260px;
+  background: #f1f1f1;
+  font-size: 16px;
+}
+.compact nav {
+  position: relative;
+}
+.compact .utility {
+  font-size: 12px;
+}
+.bank.compact .utility a {
+  padding: 8px 24px 7px;
+}
+.bank.compact nav .bound {
+  height: 83px;
+  gap: 0;
+}
+.compact .categories > div > button {
+  font-size: 18px;
+  padding: 0 22px;
+}
+.compact .categories span {
+  font-size: 13px;
+}
+.entryBox {
+  background: white;
+  width: min(610px, 94%);
+  padding: 24px;
+  margin: 10px auto;
+  box-shadow: 0 0 20px #0004;
+  font-size: 18px;
+}
+.bank .entryBox h1 {
+  font-size: clamp(36px, 4.5vw, 50px);
+  font-weight: 300;
+  margin-bottom: 30px;
+}
+.bank .entryIntro {
+  line-height: 1.45;
+  margin: 0 0 30px;
+}
+.entryOptions label {
+  padding: 20px 16px 22px;
+  min-height: 123px;
+  border: 1px solid #d5d5d5;
+  margin: 0 0 10px;
+  display: block;
+  cursor: pointer;
+  font-size: 17px;
+}
+.entryOptions label span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e7e7e7;
+  padding-bottom: 13px;
+  margin-bottom: 10px;
+  gap: 12px;
+  font-size: 19px;
+}
+.entryBox input[type="radio"] {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  accent-color: #db0011;
+}
+.bank .entryOptions > button {
+  margin-top: 24px;
+}
+.bank .entryBox button:disabled {
+  background: #e0e0e0;
+  color: #777;
+  opacity: 1;
+  text-decoration: none;
+}
+.bank .entryForm {
+  width: min(574px, 94%);
+  padding-bottom: 44px;
+  min-height: min(780px, 100vh);
+}
+.bank .entryForm h1 {
+  font-size: clamp(34px, 4.25vw, 46px);
+  margin-bottom: 22px;
+}
+.entryNotice {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px;
+  align-items: start;
+  background: #e9eef4;
+  border: 1px solid #53718b;
+  padding: 15px 13px 24px;
+}
+.entryNotice > svg {
+  color: #275474;
+}
+.entryNotice ul {
+  list-style: disc;
+  padding-left: 13px;
+}
+.entryField {
+  margin-top: 20px;
+}
+.entryField label,
+.entryField small {
+  display: block;
+}
+.entryField > label { font-size: inherit; }
+.entryField small {
+  font: inherit;
+  font-size: 16px;
+  margin-top: 4px;
+}
+.entryInput {
+  display: flex;
+  align-items: end;
+  gap: 9px;
+  margin-top: 9px;
+}
+.entryInput input {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  border: 1px solid #929292;
+  border-radius: 0;
+}
+.entryInput input:focus {
+  outline: 2px solid #176fc3;
+  outline-offset: -1px;
+}
+.bank .entryInput > svg {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+  border: 1px solid #929292;
+}
+.entryRegion {
+  border: 1px solid #929292;
+  padding: 7px 20px;
+}
+.birthDate input {
+  max-width: 240px;
+}
+.rememberEntry {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 24px;
+  font-size: 16px;
+}
+.rememberEntry input {
+  width: 18px;
+  height: 18px;
+}
+.entryActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+.bank .entryActions button + button {
+  padding: 10px 15px;
+  border: 1px solid #555;
+}
+.bank .entryRegistration {
+  margin-top: 30px;
+}
+.entryRegistration span {
+  color: var(--red);
+}
+.bank.compact .chat {
+  width: 84px;
+  height: 84px;
+  font-size: 20px;
+}
+@media (min-width: 1450px) {
+  .bank.compact .bound {
+    position: relative;
+    left: 24px;
+  }
+  .entryBox {
+    position: relative;
+    left: -24px;
+  }
+}
+@media (max-width: 1550px) {
+  .bank {
+    font-size: 17px;
+  }
+  .categories > div > button,
+  .compact .categories > div > button {
+    font-size: 1.4vw;
+    padding: 0 1.45vw;
+  }
+  .categories span,
+  .compact .categories span {
+    font-size: 1vw;
+  }
+  .bank nav .bound {
+    height: 78px;
+  }
+  .bank h1 {
+    font-size: 3.4vw;
+  }
+  .bank h2,
+  .shortcuts button,
+  .features button {
+    font-size: 2vw;
+  }
+  .bank h3 {
+    font-size: 22px;
+  }
+  .mega {
+    font-size: 15px;
+  }
+  .bank .mega h3 {
+    font-size: 17px;
+  }
+  .mega > div {
+    padding-left: 18px;
+  }
+  .bank .chat {
+    width: 72px;
+    height: 72px;
+    font-size: 16px;
+  }
+}
+@media (max-width: 1050px) {
+  .bank .utility button:not(:first-child, :last-of-type),
+  .bank .categories {
+    display: none;
+  }
+  .bank .utility {
+    font-size: 14px;
+  }
+  .bank nav .bound {
+    height: 66px;
+    justify-content: space-between;
+  }
+  .bank .wordmark {
+    width: 144px;
+  }
+  .bank .menuToggle {
+    display: block;
+    font-size: 25px;
+  }
+  .bank .expanded {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: -3.75%;
+    width: 107.5%;
+    height: auto;
+    max-height: calc(100dvh - 117px);
+    overflow: auto;
+    background: white;
+  }
+  .categories > div {
+    display: block;
+    height: auto;
+    border-top: 1px solid #ddd;
+  }
+  .categories > div:before {
+    display: none;
+  }
+  .bank .categories > div > button {
+    display: block;
+    width: 100%;
+    padding: 12px 22px;
+    font-size: 18px;
+  }
+  .bank .categories span {
+    font-size: 14px;
+  }
+  .mega {
+    position: static;
+    display: block;
+    max-width: none;
+    max-height: none;
+    padding: 10px;
+  }
+  .mega > div,
+  .mega > div:last-child {
+    padding: 12px;
+    margin: 0;
+  }
+  .mega > div:empty {
+    display: none;
+  }
+  .bank h1 {
+    font-size: 32px;
+  }
+  .bank h2,
+  .shortcuts button,
+  .features button {
+    font-size: 24px;
+  }
+  .shortcuts {
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+  }
+  .connect,
+  .bank footer .bound {
+    display: grid;
+    gap: 20px;
+  }
+  .bank footer .bound > button,
+  .bank .legal p {
+    width: 100%;
+    text-align: left;
+  }
+  .bank footer .bound > button + button {
+    padding: 0;
+    border: 0;
+  }
+  .bank footer b {
+    margin: 0;
+  }
+  .bank .legal {
+    padding-bottom: 55px;
+  }
+}
+@media (max-width: 760px) {
+  .hero {
+    display: block;
+  }
+  .hero img {
+    position: static;
+    width: 100%;
+    height: auto;
+  }
+  .hero > div {
+    width: auto;
+    padding: 24px 0;
+  }
+  .pair,
+  .three,
+  .advice {
+    grid-template-columns: 1fr;
+  }
+  .promos,
+  .docs,
+  .shortcuts {
+    margin: 20px 0;
+  }
+  .shortcuts button {
+    font-size: 19px;
+  }
+  .message {
+    padding: 14px;
+    gap: 6px;
+  }
+  .bank .chat {
+    width: 56px;
+    height: 56px;
+    font-size: 14px;
+  }
+  .docs button,
+  .docs h3 {
+    margin-bottom: 20px;
+  }
+  .advice > svg {
+    width: 86px;
+    height: 86px;
+  }
+  .entryBox {
+    padding: 16px;
+    margin-bottom: 70px;
+  }
+  .compact .chat {
+    position: static;
+    display: block;
+    margin: 0 10px 10px auto;
+  }
+  .bank.compact .chat {
+    width: 56px;
+    height: 56px;
+    font-size: 14px;
+  }
+  .entryBox input {
+    min-width: 0;
+  }
+}

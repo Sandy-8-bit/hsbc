@@ -1,0 +1,338 @@
+const support = [
+  "Help and support",
+  "Application Forms",
+  "Grievance Redressal",
+  "Compliments",
+  "Contact us",
+  "Do Not Call & Marketing Opt-out",
+  "FAQs",
+];
+const notices = [
+  "Regulatory Disclosures",
+  "Important Notices",
+  "Branch Notices",
+];
+export const menus: Record<string, string[][][]> = {
+  Banking: [
+    [
+      [
+        "Ways to bank",
+        "Private Bank",
+        "Executive Banking (Csuite)",
+        "Premier",
+        "HSBC One",
+        "Personal Banking",
+        "Employee Workplace Solutions (salary accounts)",
+      ],
+      [
+        "Premier",
+        "Premier account",
+        "Premier Credit Card",
+        "Family banking",
+        "Premier privileges and offers",
+        "International privileges",
+        "Golf privileges",
+        "View all Premier",
+      ],
+    ],
+    [
+      [
+        "Bank accounts",
+        "Savings Account",
+        "Fixed Deposit",
+        "Basic Savings Account",
+      ],
+    ],
+    [
+      [
+        "International",
+        "Mariner’s Account",
+        "Studying abroad",
+        "Liberalised Remittances Scheme",
+        "Global Money Transfers",
+        "View all International",
+      ],
+    ],
+    [
+      [
+        "Services",
+        "Application Forms",
+        "Track credit card application",
+        "Accounts Terms",
+        "HSBC Safeguard",
+        "Grievance Redressal",
+        "Compliments",
+        "Help and support",
+        "Contact us",
+        "Branch Finder",
+        "Do Not Call & Marketing Opt-out",
+        "FAQs",
+        "Rates and Fees",
+        ...notices,
+        "Positive Payment CTS",
+        "Foreign Exchange Rates",
+      ],
+    ],
+  ],
+  Borrowing: [
+    [
+      [
+        "Credit cards",
+        "Premier Credit Card",
+        "Live+ Card",
+        "HSBC Taj Credit Card",
+        "TravelOne Credit Card",
+        "Visa Platinum Card",
+        "RuPay Platinum Card",
+        "RuPay Cashback Card",
+        "Compare cards",
+        "View all cards",
+      ],
+    ],
+    [
+      [
+        "Credit cards features",
+        "Apple Pay",
+        "Google Pay",
+        "e-Mandate",
+        "Instant EMI",
+        "Cash On EMI",
+        "Loan On Phone",
+        "Balance Conversion",
+        "Fuel surcharge",
+        "Secure online payments",
+        "Online banking",
+        "Balance transfer",
+      ],
+    ],
+    [
+      [
+        "Home loans",
+        "Home Loan",
+        "Smart Home Drop-line Overdraft",
+        "Loan Against Property",
+        "Smart Loan Against Property Drop-line Overdraft",
+        "NRI Home Loan",
+        "View all home loans",
+      ],
+      ["Loans", "Personal Loan"],
+      ["HSBC Anytime Credit", "HSBC Anytime Credit"],
+    ],
+    [
+      [
+        "Services",
+        "Home Loans Fees & Charges",
+        "Help and support",
+        "Application Forms",
+        "Track credit card application",
+        "Grievance Redressal",
+        "Compliments",
+        "Money Worries",
+        "Contact us",
+        "Do Not Call & Marketing Opt-out",
+        "FAQs",
+        ...notices,
+        "MCLR",
+        "RLLR",
+      ],
+    ],
+  ],
+  Investing: [
+    [
+      ["Wealth", "HSBC wealth management", "Wealth Insights"],
+      [
+        "Investments",
+        "Mutual funds",
+        "Corporate bonds",
+        "Systematic Investment Plan",
+        "Open an investment account",
+        "Managing your wealth",
+        "HSBC Wealth Shopping Cart",
+        "View all investments",
+      ],
+    ],
+    [["Insurance", "General insurance", "Health insurance", "Life insurance"]],
+    [
+      [
+        "Financial wellbeing",
+        "Habits for financial wellbeing",
+        "Savings strategies",
+        "Quality of life report",
+      ],
+    ],
+    [["Services", ...support, ...notices]],
+  ],
+  NRI: [
+    [
+      [
+        "Non-resident Indian services",
+        "Compare all NRI accounts",
+        "NRE account",
+        "NRO account",
+        "Mariner’s account",
+        "NRE Fixed Deposit Account",
+        "NRO Fixed Deposit Account",
+        "FCNR Deposit Account",
+        "RFC Deposit Account",
+      ],
+      ["Forex", "FX Retail"],
+    ],
+    [
+      [
+        "Remittances",
+        "Global Money Transfers",
+        "Worldwide banking",
+        "Liberalised Remittances Scheme",
+      ],
+      [
+        "Life Insurance",
+        "iSelect Guaranteed Future",
+        "Alpha Wealth",
+        "Smart Guaranteed Pension",
+        "Pension4Life",
+        "Promise2Protect",
+      ],
+      ["Investments", "Mutual Funds"],
+    ],
+    [
+      [
+        "International Services",
+        "Studying abroad",
+        "Education partners",
+        "Moving to India",
+        "Moving overseas",
+        "Investing in India",
+        "View all International services",
+      ],
+      ["Premier", "Global Transfers", "Worldwide Assistance"],
+    ],
+    [
+      ["Services", ...support, ...notices],
+      ["Tools and Calculators", "Foreign Exchange Rates"],
+    ],
+  ],
+  Offers: [
+    [
+      [
+        "Credit and Debit card offers",
+        "Travel",
+        "Electronics",
+        "Dining and Entertainment",
+        "E-commerce",
+        "Limited period offers",
+        "View all offers",
+      ],
+    ],
+    [
+      ["Premier privileges and offers", "Premier privileges", "Premier offers"],
+      ["Rewards Programme", "Rewards", "Travel with Points"],
+    ],
+    [],
+    [["Services", ...support]],
+  ],
+  "Online Banking": [
+    [
+      [
+        "Online Banking",
+        "Online Banking features",
+        "Online Banking Payments",
+        "Credit Card Payments",
+        "Debit Card Payments",
+        "Net Banking Payment Gateway",
+        "Online Tax Payment",
+        "e-Statements",
+      ],
+    ],
+    [["Mobile Banking", "HSBC India Mobile Banking App", "SimplyPay"]],
+    [
+      [
+        "Other Ways to Bank",
+        "Ways to Bank overview",
+        "Phone Banking",
+        "Bill Payments",
+        "e-NACH",
+        "Branches & ATM",
+        "Digital Smart Branch",
+      ],
+    ],
+    [
+      [
+        "Services",
+        "HSBC SmartServe",
+        "Rates and Fees",
+        "Help and support",
+        "Contact Us",
+        "Do Not Call & Marketing Opt-out",
+        "FAQs",
+      ],
+      [
+        "Support",
+        "Service Requests",
+        "Grievance Redressal",
+        "Compliments",
+        "Security Centre",
+        "Online Security",
+      ],
+    ],
+  ],
+};
+export const categories = [
+  ["Banking", "Accounts & services"],
+  ["Borrowing", "Cards & loans"],
+  ["Investing", "Wealth & Insurance"],
+  ["NRI", "NRI services & Transfers"],
+  ["Offers", "Offers & Rewards"],
+  ["Online Banking", "Banking made easy"],
+];
+export const cards = [
+  [
+    "HSBC India Mobile Banking app",
+    "Conveniently manage your HSBC accounts anytime, anywhere.",
+    "1220.1000",
+    "Woman checking her phone beside a bicycle",
+  ],
+  [
+    "Wealth Management",
+    "Explore investment opportunities designed to help you grow your wealth with confidence.",
+    "1220.1000 (1)",
+    "Skydiver above the countryside",
+  ],
+  [
+    "Wealth Insights",
+    "Get the latest in-house perspectives on financial markets and various asset classes.",
+    "590.1000",
+    "Sunset over the waterfront skyline",
+  ],
+];
+export const help = [
+  [
+    "Take action",
+    "Lodge a complaint",
+    "Claim funds from your inoperative HSBC account",
+    "Opt out from marketing communications and calls",
+  ],
+  [
+    "Banking made easy",
+    "Mobile banking FAQs",
+    "Online banking FAQs",
+    "Bill payments",
+  ],
+  ["Fraud and security", "Safeguard", "Online security", "Security centre"],
+];
+export const documents = [
+  [
+    "Policies & regulatory information",
+    "SEBI ODR circular (PDF)",
+    "SEBI ODR login",
+    "Important notification with respect to Form 10 F",
+    "Important income tax requirement - linking PAN to Aadhaar",
+    "SEBI Investor Website",
+  ],
+  [
+    "Important documents",
+    "Comprehensive Notice Board (PDF)",
+    "Reserve bank – Financial Fraud Awareness (JPG)",
+    "Reserve Bank - Integrated Ombudsman Scheme (PDF)",
+    "NSDL circular advisory (KYC compliance) (PDF)",
+  ],
+];
