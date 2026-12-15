@@ -15,7 +15,7 @@ type SubmittedPayment = { id: string; beneficiary_name: string; amount_paise: nu
 const original = { name: "Indigo Market", opening: 12500000, transactions };
 const options = {
   type: ["Payment", "Refund", "Settlement"],
-  method: ["Card", "Net banking", "NEFT"],
+  method: ["Card", "Net banking", "NEFT", "RTGS"],
   status: ["Successful", "Processed", "Pending", "Failed"],
 };
 
@@ -166,7 +166,7 @@ function EditorContent({
         >
           {scenarios.map((s) => (
             <option key={s.id} value={s.id}>
-              {s.name} · revision {s.revision}
+              {s.name} Â· revision {s.revision}
             </option>
           ))}
         </select>
@@ -175,7 +175,7 @@ function EditorContent({
         <h2>Dashboard card amounts</h2>
         <p>Enter amounts in rupees. New pending payments are added to the pending payment amount.</p>
         <div className="admin-card-fields">
-          {([ ["available", "Available balance"], ["pending", "Pending payment"], ["scheduled", "Scheduled payment"] ] as const).map(([key, label]) => <label key={key}>{label} (₹)
+          {([ ["available", "Available balance"], ["pending", "Pending payment"], ["scheduled", "Scheduled payment"] ] as const).map(([key, label]) => <label key={key}>{label} (â‚¹)
             <input type="number" min="0" step="0.01" value={cardAmounts[key] / 100} onChange={(event) => edit({ ...draft, cardAmounts: { ...cardAmounts, [key]: Math.round(Number(event.target.value) * 100) } })} />
           </label>)}
         </div>
@@ -281,9 +281,9 @@ function EditorContent({
         const date = new Date(`${form.get("date")}Z`);
         if (Number.isNaN(date.getTime())) { notify("Enter a valid date and time."); return; }
         if (!String(form.get("name")).trim()) { notify("Enter a transaction name."); return; }
-        const item = { name: String(form.get("name")).trim(), reference: "DEMO-PAY-" + crypto.randomUUID().toUpperCase(), date: date.toISOString(), store: draft.content.stores[0]?.label ?? "", type: "Payment" as const, method: String(form.get("method")) as "Card" | "Net banking" | "NEFT", amount: Math.round(Number(form.get("amount")) * 100), status: String(form.get("status")) as "Successful" | "Processed" | "Pending" | "Failed" };
+        const item = { name: String(form.get("name")).trim(), reference: "DEMO-PAY-" + crypto.randomUUID().toUpperCase(), date: date.toISOString(), store: draft.content.stores[0]?.label ?? "", type: "Payment" as const, method: String(form.get("method")) as "RTGS" | "Net banking" | "NEFT", amount: Math.round(Number(form.get("amount")) * 100), status: String(form.get("status")) as "Successful" | "Processed" | "Pending" | "Failed" };
         if (await submit("publish", { ...draft, transactions: [item, ...draft.transactions] })) { setCreating(false); setPage(0); search(""); setEditingRows([]); setDateInputs({}); }
-      }}><label>Transaction name<input name="name" maxLength={120} required autoFocus /></label><label>Date and time (UTC)<input name="date" type="datetime-local" required /></label><label>Amount (INR)<input name="amount" type="number" min="0.01" step="0.01" required /></label><label>Payment method<select name="method">{options.method.map((method) => <option key={method}>{method}</option>)}</select></label><label>Status<select name="status">{options.status.map((status) => <option key={status}>{status}</option>)}</select></label><p role="status">{message}</p><div className="admin-table-toolbar"><button type="button" disabled={busy} onClick={() => setCreating(false)}>Cancel</button><button type="submit" className="primary" disabled={busy}>{busy ? "Creating..." : "Create transaction"}</button></div></form></div></div>}
+      }}><label>Transaction name<input name="name" maxLength={120} required autoFocus /></label><label>Date and time (UTC)<input name="date" type="datetime-local" required /></label><label>Amount (INR)<input name="amount" type="number" min="0.01" step="0.01" required /></label><label>Payment method<select name="method">{options.method.filter((method) => method !== "Card").map((method) => <option key={method}>{method}</option>)}</select></label><label>Status<select name="status">{options.status.map((status) => <option key={status}>{status}</option>)}</select></label><p role="status">{message}</p><div className="admin-table-toolbar"><button type="button" disabled={busy} onClick={() => setCreating(false)}>Cancel</button><button type="submit" className="primary" disabled={busy}>{busy ? "Creating..." : "Create transaction"}</button></div></form></div></div>}
       {section !== "transactions" && <><div className="filters"><button className="primary" disabled={busy || !selected} onClick={() => submit("publish")}>{busy ? "Saving..." : "Save and publish"}</button></div><p role="status">{message}</p></>}
     </>
   );

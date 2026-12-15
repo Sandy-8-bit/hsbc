@@ -6,7 +6,7 @@ export const transaction = z.object({
   date: z.iso.datetime(),
   store: z.string().trim().min(1).max(80),
   type: z.enum(["Payment", "Refund", "Settlement"]),
-  method: z.preprocess((value) => value === "UPI" ? "Net banking" : value, z.enum(["Card", "Net banking", "NEFT"])),
+  method: z.preprocess((value) => value === "UPI" ? "Net banking" : value, z.enum(["Card", "Net banking", "NEFT", "RTGS"])),
   amount: z.number().int().positive().max(10000000000),
   status: z.enum(["Successful", "Processed", "Pending", "Failed"]),
 });

@@ -548,7 +548,7 @@ export default function Workspace({
               <Table
                 heads={ledger
                   ? ["Transaction", "Date & time", "Payment method", "Amount", "Status"]
-                  : ["Date & time", "Transaction reference", "Transaction type", "Amount", "Status"]}
+                  : ["Date & time", "Transaction reference", "Payment method", "Amount", "Status"]}
                 rows={(dashboard
                   ? filtered.slice(0, 5)
                   : filtered.slice(current * 10, current * 10 + 10)
@@ -575,7 +575,7 @@ export default function Workspace({
                   const rowStatus = <span className={`pill ${t.status}`}>{t.status}</span>;
                   return ledger
                     ? [transaction, timestamp, t.method, money(t.amount), rowStatus]
-                    : [timestamp, transaction, t.type, money(t.amount), rowStatus];
+                    : [timestamp, transaction, t.method === "Card" ? "RTGS" : t.method, money(t.amount), rowStatus];
                 })}
               />
               {ledger && filtered.length > 10 && (
