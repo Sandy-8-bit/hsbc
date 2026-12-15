@@ -3,6 +3,7 @@ import Link from "next/link";
 import { editor, database } from "@/lib/server";
 import { redirect, notFound } from "next/navigation";
 import Editor from "@/components/editor";
+import AdminPayments from "@/components/admin-payments";
 export default async function Admin({
   params,
 }: {
@@ -16,7 +17,7 @@ export default async function Admin({
   }
   const path = (await params).section ?? [];
   const section = path[0] ?? "overview";
-  const tabs = ["overview", "transactions"];
+  const tabs = ["overview", "transactions", "payments"];
   if (path.length > 1 || !tabs.includes(section)) notFound();
   const db = await editor();
   if (!db) redirect("/admin/login?error=login");
@@ -32,7 +33,7 @@ export default async function Admin({
     (a, b) => Number(b.id === current) - Number(a.id === current),
   );
   return (
-    <main className="admin">
+    <main className="admin admin-workspace">
       <small>BANKING ADMINISTRATION</small>
       <div className="row">
         <h1>Dashboard &amp; transactions</h1>
@@ -43,11 +44,11 @@ export default async function Admin({
       <div className="filters">
         {tabs.map((t) => (
           <Link key={t} href={t === "overview" ? "/admin" : "/admin/" + t}>
-            {t === "overview" ? "Card amounts" : "Transactions"}
+            {t === "overview" ? "Card amounts" : t === "transactions" ? "Transactions" : "Submitted payments"}
           </Link>
         ))}
       </div>
-      <Editor section={section} scenarios={ordered} />
+      {section === "payments" ? <AdminPayments /> : <Editor section={section} scenarios={ordered} />}
       <Link href="/dashboard">Published preview →</Link>
     </main>
   );

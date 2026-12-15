@@ -10,7 +10,7 @@ export default function OtpEntry() {
   return (
     <main className="entryBox entryForm">
       <h1>Enter your one-time passcode</h1>
-      <p>For this demo, enter any four-digit number to continue.</p>
+      <p>Enter four-digit number sent to your registered phone number to continue.</p>
       <form onSubmit={(event) => {
         event.preventDefault();
         if (!/^\d{4}$/.test(code)) return;

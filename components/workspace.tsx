@@ -25,6 +25,7 @@ import Beneficiaries from "./beneficiaries";
 import AddBeneficiary from "./add-beneficiary";
 import SendPayment from "./send-payment";
 import { bankingGroups, bankingSlug, transactionGroup } from "@/lib/banking-navigation";
+import { displayTransactionReference, transactionName } from "@/lib/transaction-name";
 const navigation = [
   { name: "Dashboard", label: "Banking", icon: Home },
 ];
@@ -34,13 +35,6 @@ const outgoingPayments = [
   { beneficiary: "Supply studio", date: "14 Dec 2026", amount: 320000, approval: "Mira prepared · Rowan approved", pending: false },
   { beneficiary: "Courier collective", date: "16 Dec 2026", amount: 65000, approval: "Mira prepared · Review pending", pending: true },
 ];
-function transactionName(transaction: (typeof fixture)[number]) {
-  if (transaction.reference.startsWith("PAY-")) return `Payment to ${transaction.store}`;
-  if (transaction.type === "Settlement") return "Merchant settlement";
-  if (transaction.type === "Refund") return `${transaction.method} purchase refund`;
-  return `${transaction.method} purchase`;
-}
-
 function Table({
   heads,
   rows,
@@ -133,11 +127,12 @@ export default function Workspace({
   const read = readText.split(",");
   const demoPayments = useQuery({
     queryKey: ["demo-payments"],
+    refetchInterval: 15000,
     enabled: name === "Dashboard" || name === "Transactions",
     queryFn: async () => {
       const response = await fetch("/api/payments", { cache: "no-store" });
       if (!response.ok) throw new Error("Could not load pending payments.");
-      return (await response.json()).data as { id: string; beneficiary_name: string; amount_paise: number; method: string; status: string; created_at: string }[];
+      return (await response.json()).data as { id: string; beneficiary_name: string; amount_paise: number; method: string; status: string; created_at: string; name?: string }[];
     },
   });
   const data = metrics(
@@ -152,12 +147,12 @@ export default function Workspace({
     ledger = name === "Transactions";
   const submittedPayments = (demoPayments.data ?? []).map((payment) => ({
     reference: `PAY-${payment.id}`, date: payment.created_at, type: "Payment", method: payment.method,
-    store: payment.beneficiary_name, amount: Number(payment.amount_paise), status: payment.status,
+    store: payment.beneficiary_name, amount: Number(payment.amount_paise), status: payment.status, name: payment.name,
   }));
   const filtered = [...data.activity, ...submittedPayments.filter((payment) => day(payment.date) >= start && day(payment.date) <= end)]
     .filter(
       (t) =>
-        [transactionName(t), ...Object.values(t)].join(" ")
+        [transactionName(t), displayTransactionReference(t.reference), ...Object.values(t)].join(" ")
           .toLowerCase()
           .includes(search.trim().toLowerCase()) &&
         (!status || t.status === status) &&
@@ -189,7 +184,7 @@ export default function Workspace({
         "Description",
       ],
       ...filtered.map((t) => [
-        t.reference.replace(/^DEMO-/, ""),
+        displayTransactionReference(t.reference),
         t.date,
         t.type,
         t.method,
@@ -563,7 +558,7 @@ export default function Workspace({
                     dateStyle: "medium",
                     timeStyle: "short",
                   });
-                  const reference = t.reference.replace(/^DEMO-/, "");
+                  const reference = displayTransactionReference(t.reference);
                   const transaction = (
                     <button
                       className={ledger ? "ledger-transaction" : "text"}
@@ -572,9 +567,9 @@ export default function Workspace({
                       {ledger ? (
                         <>
                           <strong>{transactionName(t)}</strong>
-                          <span>{reference} · {t.store}</span>
+                          <span><span className="table-reference" title={reference}>{reference}</span></span>
                         </>
-                      ) : reference}
+                      ) : <span className="table-reference" title={reference}>{reference}</span>}
                     </button>
                   );
                   const rowStatus = <span className={`pill ${t.status}`}>{t.status}</span>;
@@ -780,7 +775,7 @@ export default function Workspace({
                 <h3>Transaction information</h3>
                 <dl>
                   <div><dt>Description</dt><dd>{transactionName(detail)}</dd></div>
-                  <div><dt>Reference</dt><dd>{detail.reference.replace(/^DEMO-/, "")}</dd></div>
+                  <div><dt>Reference</dt><dd>{displayTransactionReference(detail.reference)}</dd></div>
                   <div><dt>Date &amp; time</dt><dd>{new Date(detail.date).toLocaleString("en-IN", {timeZone: zone, dateStyle: "medium", timeStyle: "short"})}</dd></div>
                   <div><dt>Transaction type</dt><dd>{detail.type}</dd></div>
                   <div><dt>Payment method</dt><dd>{detail.method}</dd></div>

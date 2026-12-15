@@ -43,7 +43,7 @@ create table public.transactions (
  merchant_id uuid not null, store_id uuid not null, demo_reference text not null check(demo_reference ~ '^DEMO-[A-Z0-9-]+$'),
  occurred_at timestamptz not null, amount_paise bigint not null check(amount_paise between 1 and 10000000000),
  type text not null check(type in ('Payment','Refund','Settlement')),
- method text not null check(method in ('UPI','Card','Net banking')),
+ method text not null check(method in ('UPI','Card','Net banking','NEFT')),
  status text not null check(status in ('Successful','Processed','Pending','Failed')),
  foreign key(version_id,merchant_id) references public.merchants(version_id,id),
  foreign key(version_id,store_id) references public.stores(version_id,id), unique(version_id,demo_reference), unique(version_id,id)
@@ -76,7 +76,7 @@ begin
  if not (e ?& array['reference','date','amount','method','store','status','type'])
  or coalesce(e->>'reference','') !~ '^DEMO-[A-Z0-9-]+$' or coalesce(e->>'amount','') !~ '^[1-9][0-9]{0,10}$'
  or (e->>'amount')::bigint>10000000000 or length(trim(e->>'store')) not between 1 and 80
- or e->>'method' not in ('UPI','Card','Net banking') or e->>'type' not in ('Payment','Refund','Settlement')
+ or e->>'method' not in ('UPI','Card','Net banking','NEFT') or e->>'type' not in ('Payment','Refund','Settlement')
  or e->>'status' not in ('Successful','Pending','Failed','Processed') then raise exception 'Invalid transaction';end if;
  perform (e->>'date')::timestamptz;
  end loop;

@@ -2,10 +2,11 @@ import { content, groups, batchPlan } from "./content";
 import { z } from "zod";
 export const transaction = z.object({
   reference: z.string().regex(/^DEMO-[A-Z0-9-]+$/),
+  name: z.string().trim().max(120).optional(),
   date: z.iso.datetime(),
   store: z.string().trim().min(1).max(80),
   type: z.enum(["Payment", "Refund", "Settlement"]),
-  method: z.preprocess((value) => value === "UPI" ? "Net banking" : value, z.enum(["Card", "Net banking"])),
+  method: z.preprocess((value) => value === "UPI" ? "Net banking" : value, z.enum(["Card", "Net banking", "NEFT"])),
   amount: z.number().int().positive().max(10000000000),
   status: z.enum(["Successful", "Processed", "Pending", "Failed"]),
 });

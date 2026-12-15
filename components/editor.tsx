@@ -1,27 +1,21 @@
 "use client";
 import { useState } from "react";
+import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { transactions, metrics } from "@/lib/demo";
+import { transactions, metrics, money } from "@/lib/demo";
 import { draft as schema } from "@/lib/schema";
 import { calculateBatches } from "@/lib/content";
-import AdminPayments from "./admin-payments";
+import { transactionDeletion } from "@/lib/transaction-delete";
+import { displayTransactionReference, transactionName } from "@/lib/transaction-name";
 import type { z } from "zod";
 
 type Draft = z.infer<typeof schema>;
 type Scenario = { id: string; name: string; revision: number; draft: unknown };
+type SubmittedPayment = { id: string; beneficiary_name: string; amount_paise: number; method: string; remarks: string; status: string; created_at: string; name?: string };
 const original = { name: "Indigo Market", opening: 12500000, transactions };
-const fields = [
-  "reference",
-  "date",
-  "store",
-  "type",
-  "method",
-  "amount",
-  "status",
-] as const;
 const options = {
   type: ["Payment", "Refund", "Settlement"],
-  method: ["Card", "Net banking"],
+  method: ["Card", "Net banking", "NEFT"],
   status: ["Successful", "Processed", "Pending", "Failed"],
 };
 
@@ -29,7 +23,12 @@ function rememberScenario(id: string) {
   document.cookie = "aster-scenario="+encodeURIComponent(id)+"; Path=/admin; SameSite=Lax";
 }
 
-export default function Editor({
+export default function Editor(props: { scenarios: Scenario[]; section: string }) {
+  const [client] = useState(() => new QueryClient());
+  return <QueryClientProvider client={client}><EditorContent {...props} /></QueryClientProvider>;
+}
+
+function EditorContent({
   scenarios,
   section,
 }: {
@@ -37,24 +36,42 @@ export default function Editor({
   section: string;
 }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const submittedPayments = useQuery({
+    queryKey: ["demo-payments"], enabled: section === "transactions", refetchInterval: 15000,
+    queryFn: async () => {
+      const response = await fetch("/api/payments", { cache: "no-store" });
+      if (!response.ok) throw new Error("Could not load submitted payments.");
+      return (await response.json()).data as SubmittedPayment[];
+    },
+  });
+  const [editingPayment, setEditingPayment] = useState<SubmittedPayment | null>(null);
   const [selected, select] = useState(scenarios[0]);
   const [draft, edit] = useState<Draft>(() =>
     schema.parse(selected?.draft ?? original),
   );
-  const [index, pick] = useState(0);
+  const [editingRows, setEditingRows] = useState<number[]>([]);
   const [query, search] = useState("");
+  const [page, setPage] = useState(0);
+  const [creating, setCreating] = useState(false);
   const [message, notify] = useState("");
   const [busy, setBusy] = useState(false);
   const [bulkSelected, setBulkSelected] = useState<string[]>([]);
   const [bulkDate, setBulkDate] = useState("");
-  const visibleTransactions = draft.transactions.filter((item) => Object.values(item).join(" ").toLowerCase().includes(query.toLowerCase()));
-  const row = draft.transactions[index];
+  const [editingDates, setEditingDates] = useState<string[]>([]);
+  const [dateInputs, setDateInputs] = useState<Record<number, string>>({});
+  const visibleTransactions = draft.transactions.filter((item, index) => editingRows.includes(index) || [displayTransactionReference(item.reference), ...Object.values(item)].join(" ").toLowerCase().includes(query.toLowerCase()));
+  const visiblePayments = (submittedPayments.data ?? []).filter((payment) => Object.values({ ...payment, reference: `PAY-${payment.id}`, displayName: payment.name || `Payment to ${payment.beneficiary_name}` }).join(" ").toLowerCase().includes(query.toLowerCase()) || editingPayment?.id === payment.id);
+  const activity = [...visibleTransactions.map((item) => ({ kind: "transaction" as const, item, date: item.date })), ...visiblePayments.map((item) => ({ kind: "payment" as const, item, date: item.created_at }))].sort((a, b) => b.date.localeCompare(a.date));
+  const currentPage = Math.min(page, Math.max(0, Math.ceil(activity.length / 10) - 1));
+  const pageTransactions = activity.slice(currentPage * 10, currentPage * 10 + 10);
   const cardAmounts = draft.cardAmounts ?? {
     available: metrics("2026-11-13", "2026-12-12", draft.transactions, draft.opening, calculateBatches(draft.transactions, draft.batches)).balance,
     pending: 65000,
     scheduled: 385000,
   };
-  function changeRow(field: (typeof fields)[number], value: string) {
+  function changeRow(index: number, field: keyof Draft["transactions"][number], value: string) {
+    if (field === "reference") { setBulkSelected([]); setEditingDates([]); }
     edit({
       ...draft,
       transactions: draft.transactions.map((item, i) =>
@@ -64,20 +81,37 @@ export default function Editor({
       ),
     });
   }
-  async function submit(action: string) {
+  async function saveTransaction(index: number) {
+    const item = draft.transactions[index];
+    let updated = draft;
+    if ((item.type !== "Payment" || item.status !== "Successful") && (draft.batches.some((batch) => batch.items.includes(item.reference)) || draft.content.refunds.some((refund) => refund.link === item.reference) || draft.content.disputes.some((dispute) => dispute.link === item.reference))) {
+      const impact = transactionDeletion(draft, item.reference);
+      const consequences = [impact.refundTransactions && `${impact.refundTransactions} linked refund transaction(s)`, impact.refundRecords && `${impact.refundRecords} refund record(s)`, impact.disputes && `${impact.disputes} dispute(s)`, impact.batches && `links in ${impact.batches} settlement batch(es)`].filter(Boolean);
+      if (consequences.length) {
+        if (!confirm(`Saving this change removes ${consequences.join(", ")}. Empty settlement batches are removed. Continue?`)) return false;
+        updated = { ...impact.updated, transactions: draft.transactions.filter((transaction) => transaction.reference === item.reference || impact.updated.transactions.some((remaining) => remaining.reference === transaction.reference)) };
+      }
+    }
+    return submit("publish", updated);
+  }
+  async function submit(action: string, updated: Draft = draft, ignoredDateIndex?: number): Promise<boolean> {
     if (
       action === "reset" &&
       !confirm("Replace this draft with the original retail scenario?")
     )
-      return;
-    const result = schema.safeParse(action === "reset" ? original : draft);
+      return false;
+    if (Object.entries(dateInputs).some(([index, value]) => Number(index) !== ignoredDateIndex && (!value || Number.isNaN(new Date(`${value}Z`).getTime())))) {
+      notify("Complete each date and time before saving.");
+      return false;
+    }
+    const result = schema.safeParse(action === "reset" ? original : updated);
     if (!result.success) {
       notify(
         result.error.issues
           .map((i) => i.path.join(".") + " " + i.message)
           .join("; "),
       );
-      return;
+      return false;
     }
     setBusy(true);
     try {
@@ -101,10 +135,12 @@ export default function Editor({
         revision: action === "create" ? 1 : selected.revision + 1,
       });
       edit(result.data);
-      notify("Changes published to the dashboard.");
+      notify("Changes saved.");
       router.refresh();
+      return true;
     } catch (e) {
       notify(e instanceof Error ? e.message : "Request failed");
+      return false;
     } finally {
       setBusy(false);
     }
@@ -121,8 +157,10 @@ export default function Editor({
               rememberScenario(item.id);
               select(item);
               edit(schema.parse(item.draft));
-              pick(0);
+              setEditingRows([]);
               setBulkSelected([]);
+              setEditingDates([]);
+              setDateInputs({});
             }
           }}
         >
@@ -144,121 +182,109 @@ export default function Editor({
       </section>}
       {section === "transactions" && (
         <>
-          <h2>Transaction data</h2>
-          <label>
-            Filter records
-            <input value={query} onChange={(e) => search(e.target.value)} />
-          </label>
-          <div className="admin-bulk">
-            <h3>Change transaction dates in bulk</h3>
-            <p>Select transactions, choose a date and time in UTC, then save and publish.</p>
-            <button type="button" onClick={() => {
-              const visible = visibleTransactions.map((item) => item.reference);
-              const allSelected = visible.every((reference) => bulkSelected.includes(reference));
-              setBulkSelected(allSelected ? bulkSelected.filter((reference) => !visible.includes(reference)) : Array.from(new Set([...bulkSelected, ...visible])));
-            }}>Select or clear filtered transactions</button>
-            <div className="admin-bulk-list">{visibleTransactions.map((item) => <label key={item.reference}><input type="checkbox" checked={bulkSelected.includes(item.reference)} onChange={(event) => setBulkSelected(event.target.checked ? [...bulkSelected, item.reference] : bulkSelected.filter((reference) => reference !== item.reference))} /><span>{item.reference.replace(/^DEMO-/, "")} · {item.type} · {item.status} · {item.date.slice(0, 16).replace("T", " ")} UTC</span></label>)}</div>
-            <div className="admin-bulk-actions"><label>New date and time (UTC)<input type="datetime-local" value={bulkDate} onChange={(event) => setBulkDate(event.target.value)} /></label><button type="button" disabled={!bulkSelected.length || !bulkDate} onClick={() => {
-              const date = new Date(`${bulkDate}Z`);
-              if (Number.isNaN(date.getTime())) { notify("Enter a valid date and time."); return; }
-              edit({ ...draft, transactions: draft.transactions.map((item) => bulkSelected.includes(item.reference) ? { ...item, date: date.toISOString() } : item) });
-              notify(`${bulkSelected.length} transaction dates updated. Select Save and publish to apply.`);
-              setBulkSelected([]);
-            }}>Update {bulkSelected.length} selected</button></div>
-          </div>
-          <select
-            aria-label="Choose transaction"
-            value={index}
-            onChange={(e) => pick(Number(e.target.value))}
-          >
-            {draft.transactions.map(
-              (item, i) =>
-                Object.values(item)
-                  .join(" ")
-                  .toLowerCase()
-                  .includes(query.toLowerCase()) && (
-                  <option key={i} value={i}>
-                    {item.reference} · {item.status}
-                  </option>
-                ),
-            )}
-          </select>
-          {row && (
-            <div className="filters">
-              {fields.map((f) => (
-                <label key={f}>
-                  {f === "amount"
-                    ? "Amount (₹)"
-                    : f === "date"
-                      ? "Timestamp (UTC ISO)"
-                      : f}
-                  {f in options ? (
-                    <select
-                      value={row[f]}
-                      onChange={(e) => changeRow(f, e.target.value)}
-                    >
-                      {options[f as keyof typeof options].map((v) => (
-                        <option key={v}>{v}</option>
-                      ))}
-                    </select>
-                  ) : (
-                    <input
-                      value={f === "amount" ? row.amount / 100 : row[f]}
-                      type={f === "amount" ? "number" : "text"}
-                      min={f === "amount" ? "0.01" : undefined}
-                      step={f === "amount" ? "0.01" : undefined}
-                      onChange={(e) => changeRow(f, f === "amount" ? String(Math.round(Number(e.target.value) * 100)) : e.target.value)}
-                    />
-                  )}
-                </label>
-              ))}
-            </div>
-          )}
-          <div className="filters">
-            <button
-              onClick={() => {
-                pick(draft.transactions.length);
-                edit({
-                  ...draft,
-                  transactions: [
-                    ...draft.transactions,
-                    {
-                      ...schema.parse(original).transactions[0],
-                      reference:
-                        "DEMO-TXN-" +
-                        crypto.randomUUID().slice(0, 8).toUpperCase(),
-                    },
-                  ],
-                });
-                search("");
-              }}
-            >
-              Add transaction
-            </button>
-            <button
-              disabled={!row}
-              onClick={() => {
-                if (confirm("Delete this draft transaction?")) {
-                  edit({
-                    ...draft,
-                    transactions: draft.transactions.filter(
-                      (_, i) => i !== index,
-                    ),
-                  });
-                  pick(0);
+          <section className="admin-transactions">
+            <h2>Transaction activity</h2>
+            <div className="admin-table-toolbar"><button type="button" className="primary" disabled={busy || !selected} onClick={() => setCreating(true)}>Create transaction</button></div>
+            <p role="status">{message}</p>
+            <p>Click a scenario transaction date to edit it, or select scenario transactions to change their dates together. Dates for payments that are not successful can be edited on the Submitted payments page.</p>
+            <label className="admin-transaction-search">Search<input placeholder="Description, reference or store" value={query} onChange={(e) => { search(e.target.value); setPage(0); }} /></label>
+            <div className="admin-bulk-actions">
+              <span>{bulkSelected.length} selected</span>
+              <label>New date and time (UTC)<input type="datetime-local" value={bulkDate} onChange={(event) => setBulkDate(event.target.value)} /></label>
+              <button type="button" disabled={!bulkSelected.length || !bulkDate || busy || !selected} onClick={async () => {
+                const date = new Date(`${bulkDate}Z`);
+                if (Number.isNaN(date.getTime())) { notify("Enter a valid date and time."); return; }
+                const next = { ...draft, transactions: draft.transactions.map((item) => bulkSelected.includes(item.reference) ? { ...item, date: date.toISOString() } : item) };
+                if (await submit("publish", next)) {
+                  setDateInputs((current) => { const values = { ...current }; draft.transactions.forEach((item, index) => { if (bulkSelected.includes(item.reference)) values[index] = bulkDate; }); return values; });
+                  setBulkSelected([]);
                 }
-              }}
-            >
-              Delete transaction
-            </button>
-          </div>
+              }}>Update selected dates</button>
+            </div>
+            {submittedPayments.isError && <p role="alert">Could not load submitted payments.</p>}
+            <p>{activity.length} {activity.length === 1 ? "transaction" : "transactions"} - Dates and times in UTC</p>
+            <div className="scroll admin-transaction-table"><table>
+              <thead><tr><th><input type="checkbox" aria-label="Select all filtered transactions" checked={visibleTransactions.length > 0 && visibleTransactions.every((item) => bulkSelected.includes(item.reference))} onChange={(event) => {
+                const visible = visibleTransactions.map((item) => item.reference);
+                setBulkSelected(event.target.checked ? Array.from(new Set([...bulkSelected, ...visible])) : bulkSelected.filter((reference) => !visible.includes(reference)));
+              }} /></th><th>Transaction</th><th>Date &amp; time (UTC)</th><th>Payment method</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+              {pageTransactions.map((row) => {
+                if (row.kind === "payment") {
+                  const payment = row.item;
+                  const edited = editingPayment?.id === payment.id ? editingPayment : null;
+                  return <tbody key={payment.id}><tr>
+                    <td></td>
+                    <td>{edited ? <label>Transaction name<input aria-label="Transaction name" maxLength={120} placeholder={`Payment to ${payment.beneficiary_name}`} value={edited.name ?? ""} onChange={(event) => setEditingPayment({ ...edited, name: event.target.value })} /></label> : <span className="ledger-transaction"><strong>{payment.name || `Payment to ${payment.beneficiary_name}`}</strong><span className="table-reference" title={`PAY-${payment.id}`}>PAY-{payment.id}</span></span>}</td>
+                    <td>{edited ? <input aria-label={`Date and time for PAY-${payment.id} (UTC)`} type="datetime-local" value={edited.created_at ? edited.created_at.slice(0, 16) : ""} onChange={(event) => setEditingPayment({ ...edited, created_at: event.target.value ? `${event.target.value}:00Z` : "" })} /> : new Date(payment.created_at).toLocaleString("en-IN", { timeZone: "UTC", dateStyle: "medium", timeStyle: "short" })}</td>
+                    <td>{edited ? <select aria-label="Payment method" value={edited.method} onChange={(event) => setEditingPayment({ ...edited, method: event.target.value })}><option>IMPS</option><option>NEFT</option><option>RTGS</option></select> : payment.method}</td>
+                    <td>{edited ? <input aria-label="Amount in rupees" type="number" min="0.01" step="0.01" value={edited.amount_paise / 100} onChange={(event) => setEditingPayment({ ...edited, amount_paise: Math.round(Number(event.target.value) * 100) })} /> : money(payment.amount_paise)}</td>
+                    <td>{edited ? <select aria-label="Status" value={edited.status} onChange={(event) => setEditingPayment({ ...edited, status: event.target.value })}>{options.status.map((status) => <option key={status}>{status}</option>)}</select> : <span className={`pill ${payment.status}`}>{payment.status}</span>}</td>
+                    <td><button type="button" disabled={busy} onClick={async () => {
+                      if (!edited) { setEditingPayment(payment); return; }
+                      setBusy(true); notify("");
+                      try {
+                        if (!edited.created_at || Number.isNaN(new Date(edited.created_at).getTime())) throw new Error("Enter a valid date and time.");
+                        const response = await fetch(`/api/admin/payments/${payment.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ amount_paise: edited.amount_paise, method: edited.method, remarks: edited.remarks, status: edited.status, name: edited.name ?? "", created_at: new Date(edited.created_at).toISOString() }) });
+                        const result = await response.json();
+                        if (!response.ok) throw new Error(result.error || "Could not update payment.");
+                        queryClient.setQueryData<SubmittedPayment[]>(["demo-payments"], (current) => current?.map((item) => item.id === payment.id ? result.data : item));
+                        setEditingPayment(null); notify("Payment updated.");
+                      } catch (error) { notify(error instanceof Error ? error.message : "Could not update payment."); }
+                      finally { setBusy(false); }
+                    }}>{edited ? "Save" : "Edit"}</button>{edited && <> <button type="button" disabled={busy} onClick={() => setEditingPayment(null)}>Cancel</button></>} <button type="button" disabled={busy} onClick={async () => {
+                      if (!confirm(`Delete payment PAY-${payment.id}?`)) return;
+                      setBusy(true); notify("");
+                      try {
+                        const response = await fetch(`/api/admin/payments/${payment.id}`, { method: "DELETE" });
+                        const result = await response.json();
+                        if (!response.ok) throw new Error(result.error || "Could not delete payment.");
+                        queryClient.setQueryData<SubmittedPayment[]>(["demo-payments"], (current) => current?.filter((item) => item.id !== payment.id));
+                        if (editingPayment?.id === payment.id) setEditingPayment(null);
+                        notify("Payment deleted.");
+                      } catch (error) { notify(error instanceof Error ? error.message : "Could not delete payment."); }
+                      finally { setBusy(false); }
+                    }}>Delete</button></td>
+                  </tr></tbody>;
+                }
+                const item = row.item;
+                const itemIndex = draft.transactions.indexOf(item);
+                return <tbody key={itemIndex}><tr>
+                  <td><input type="checkbox" aria-label={`Select ${item.reference}`} checked={bulkSelected.includes(item.reference)} onChange={(event) => setBulkSelected(event.target.checked ? [...bulkSelected, item.reference] : bulkSelected.filter((reference) => reference !== item.reference))} /></td>
+                  <td>{editingRows.includes(itemIndex) ? <div className="admin-row-fields"><label>Transaction name<input aria-label="Transaction name" maxLength={120} placeholder={transactionName({ ...item, name: undefined })} value={item.name ?? ""} onChange={(event) => changeRow(itemIndex, "name", event.target.value)} /></label></div> : <button type="button" className="ledger-transaction" onClick={() => setEditingRows([...editingRows, itemIndex])}><strong>{transactionName(item)}</strong><span className="table-reference" title={displayTransactionReference(item.reference)}>{displayTransactionReference(item.reference)}</span></button>}</td>
+                  <td>{editingDates.includes(item.reference) || editingRows.includes(itemIndex) ? <input aria-label={`Date and time for ${item.reference} (UTC)`} type="datetime-local" value={dateInputs[itemIndex] ?? item.date.slice(0, 16)} onChange={(event) => {
+                    setDateInputs((current) => ({ ...current, [itemIndex]: event.target.value }));
+                    if (!event.target.value) return;
+                    const date = new Date(`${event.target.value}Z`);
+                    if (!Number.isNaN(date.getTime())) changeRow(itemIndex, "date", date.toISOString());
+                  }} /> : <button type="button" className="admin-date-button" onClick={() => setEditingDates([...editingDates, item.reference])}>{new Date(item.date).toLocaleString("en-IN", { timeZone: "UTC", dateStyle: "medium", timeStyle: "short" })} <span>Edit</span></button>}</td>
+                  <td>{editingRows.includes(itemIndex) ? <select aria-label="Payment method" value={item.method} onChange={(event) => changeRow(itemIndex, "method", event.target.value)}>{options.method.map((value) => <option key={value}>{value}</option>)}</select> : item.method}</td>
+                  <td>{editingRows.includes(itemIndex) ? <input aria-label="Amount in rupees" type="number" min="0.01" step="0.01" value={item.amount / 100} onChange={(event) => changeRow(itemIndex, "amount", String(Math.round(Number(event.target.value) * 100)))} /> : money(item.amount)}</td>
+                  <td>{editingRows.includes(itemIndex) ? <select aria-label="Status" value={item.status} onChange={(event) => changeRow(itemIndex, "status", event.target.value)}>{options.status.map((value) => <option key={value}>{value}</option>)}</select> : <span className={`pill ${item.status}`}>{item.status}</span>}</td>
+                  <td><button type="button" disabled={busy} onClick={async () => { if (editingRows.includes(itemIndex) || editingDates.includes(item.reference)) { if (await saveTransaction(itemIndex)) { setEditingRows(editingRows.filter((i) => i !== itemIndex)); setEditingDates(editingDates.filter((reference) => reference !== item.reference)); } } else setEditingRows([...editingRows, itemIndex]); }}>{editingRows.includes(itemIndex) || editingDates.includes(item.reference) ? "Save" : "Edit"}</button> <button type="button" disabled={busy} onClick={async () => {
+                    const impact = transactionDeletion(draft, item.reference);
+                    const consequences = [impact.refundTransactions && `${impact.refundTransactions} linked refund transaction(s)`, impact.refundRecords && `${impact.refundRecords} refund record(s)`, impact.disputes && `${impact.disputes} dispute(s)`, impact.batches && `links in ${impact.batches} settlement batch(es)`].filter(Boolean);
+                    const warning = consequences.length ? `\n\nThis also removes ${consequences.join(", ")}. Empty settlement batches are removed.` : "";
+                    if (confirm(`Delete ${item.reference}?${warning}`) && await submit("publish", impact.updated, itemIndex)) {
+                      setEditingRows([]); setDateInputs({}); setBulkSelected([]); setEditingDates([]);
+                    }
+                  }}>Delete</button></td>
+                </tr></tbody>;
+              })}
+            </table>{!activity.length && <p>No transactions found.</p>}</div>
+            <div className="admin-table-toolbar" aria-label="Transaction pages"><button type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Previous</button><span>Page {currentPage + 1} of {Math.max(1, Math.ceil(activity.length / 10))}</span><button type="button" disabled={(currentPage + 1) * 10 >= activity.length} onClick={() => setPage(currentPage + 1)}>Next</button></div>
+          </section>
         </>
       )}
-      <div className="filters">
-        <button className="primary" disabled={busy || !selected} onClick={() => submit("publish")}>{busy ? "Saving…" : "Save and publish"}</button>
-      </div>
-      <p role="status">{message}</p>
-      {section === "transactions" && <AdminPayments />}
+      {creating && <div className="admin-modal-backdrop" onKeyDown={(event) => { if (event.key === "Escape" && !busy) setCreating(false); }}><div className="admin-modal" role="dialog" aria-modal="true" aria-labelledby="create-transaction-title"><h2 id="create-transaction-title">Create transaction</h2><p>Enter the transaction details. Dates and times use UTC.</p><form className="admin-create-form" onSubmit={async (event) => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        const date = new Date(`${form.get("date")}Z`);
+        if (Number.isNaN(date.getTime())) { notify("Enter a valid date and time."); return; }
+        if (!String(form.get("name")).trim()) { notify("Enter a transaction name."); return; }
+        const item = { name: String(form.get("name")).trim(), reference: "DEMO-PAY-" + crypto.randomUUID().toUpperCase(), date: date.toISOString(), store: draft.content.stores[0]?.label ?? "", type: "Payment" as const, method: String(form.get("method")) as "Card" | "Net banking" | "NEFT", amount: Math.round(Number(form.get("amount")) * 100), status: String(form.get("status")) as "Successful" | "Processed" | "Pending" | "Failed" };
+        if (await submit("publish", { ...draft, transactions: [item, ...draft.transactions] })) { setCreating(false); setPage(0); search(""); setEditingRows([]); setDateInputs({}); }
+      }}><label>Transaction name<input name="name" maxLength={120} required autoFocus /></label><label>Date and time (UTC)<input name="date" type="datetime-local" required /></label><label>Amount (INR)<input name="amount" type="number" min="0.01" step="0.01" required /></label><label>Payment method<select name="method">{options.method.map((method) => <option key={method}>{method}</option>)}</select></label><label>Status<select name="status">{options.status.map((status) => <option key={status}>{status}</option>)}</select></label><p role="status">{message}</p><div className="admin-table-toolbar"><button type="button" disabled={busy} onClick={() => setCreating(false)}>Cancel</button><button type="submit" className="primary" disabled={busy}>{busy ? "Creating..." : "Create transaction"}</button></div></form></div></div>}
+      {section !== "transactions" && <><div className="filters"><button className="primary" disabled={busy || !selected} onClick={() => submit("publish")}>{busy ? "Saving..." : "Save and publish"}</button></div><p role="status">{message}</p></>}
     </>
   );
 }
