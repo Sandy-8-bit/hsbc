@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { database } from "@/lib/server";
 import { redirect } from "next/navigation";
+import AdminLoginButton from "@/components/admin-login-button";
 export default async function Login({
   searchParams,
 }: {
@@ -37,7 +38,7 @@ export default async function Login({
           Editor password
           <input type="password" required name="password" />
         </label>
-        <button className="primary">Sign in</button>
+        <AdminLoginButton />
       </form>
       <Link href="/">Return to workspace</Link>
     </main>

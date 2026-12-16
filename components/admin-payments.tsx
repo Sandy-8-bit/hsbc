@@ -8,6 +8,7 @@ export default function AdminPayments({ includeSuccessful = false }: { includeSu
   const [editing, setEditing] = useState<string[]>([]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [checked, setChecked] = useState<string[]>([]);
   const [bulkDate, setBulkDate] = useState("");
   const requestVersion = useRef(0);
@@ -22,7 +23,7 @@ export default function AdminPayments({ includeSuccessful = false }: { includeSu
         const submitted: Payment[] = result.data.filter((payment: Payment) => includeSuccessful || payment.status !== "Successful");
         setPayments((current) => submitted.map((payment) => current.find((item) => item.id === payment.id) ?? payment));
         setChecked((current) => current.filter((id) => submitted.some((payment) => payment.id === id)));
-      }).catch((error) => { if (!controller.signal.aborted) setMessage(error.message); });
+      }).catch((error) => { if (!controller.signal.aborted) setMessage(error.message); }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
     };
     refresh();
     const timer = window.setInterval(refresh, 15000);
@@ -66,6 +67,8 @@ export default function AdminPayments({ includeSuccessful = false }: { includeSu
   }
   return <section className="admin-editor-panel admin-transactions">
     <h2>{includeSuccessful ? "Submitted payment activity" : "Submitted payments"}</h2><p>{includeSuccessful ? "View and edit submitted payments of all statuses." : "View and edit payments that are not yet successful."}</p>
+    {loading && <p role="status">Loading payments...</p>}
+    {busy && <p role="status">Updating payments, please wait...</p>}
     {payments.length > 0 && <>
       <div className="admin-bulk-actions"><span>{checked.length} selected</span><label>New date and time (UTC)<input type="datetime-local" value={bulkDate} onChange={(event) => setBulkDate(event.target.value)} /></label><button type="button" disabled={!checked.length || !bulkDate || busy} onClick={() => updateDates(checked, bulkDate)}>Update selected dates</button></div>
       <div className="scroll admin-transaction-table"><table><thead><tr>
@@ -84,7 +87,7 @@ export default function AdminPayments({ includeSuccessful = false }: { includeSu
         <button type="button" className="primary" disabled={busy} onClick={() => save(payment)}>Save payment</button>
       </div></td></tr>}</tbody>)}</table></div>
     </>}
-    {!payments.length && !message && <p>No payments to display.</p>}
+    {!loading && !payments.length && !message && <p>No payments to display.</p>}
     <p role="status">{message}</p>
   </section>;
 }

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 export default function OtpEntry() {
   const [code, setCode] = useState("");
+  const [error, setError] = useState(false);
   const router = useRouter();
 
   return (
@@ -13,7 +14,10 @@ export default function OtpEntry() {
       <p>Enter four-digit number sent to your registered phone number to continue.</p>
       <form onSubmit={(event) => {
         event.preventDefault();
-        if (!/^\d{4}$/.test(code)) return;
+        if (code !== "1357") {
+          setError(true);
+          return;
+        }
         const name = sessionStorage.getItem("aster-pending-persona");
         if (!name) {
           router.replace("/log-on");
@@ -28,8 +32,9 @@ export default function OtpEntry() {
           <div className="entryInput">
             <input id="otp-code" inputMode="numeric" autoComplete="one-time-code"
               pattern="[0-9]{4}" maxLength={4} required autoFocus value={code}
-              onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))} />
+              onChange={(event) => { setCode(event.target.value.replace(/\D/g, "")); setError(false); }} />
           </div>
+          {error && <p role="alert">Incorrect passcode. Please try again.</p>}
         </div>
         <div className="entryActions">
           <button className="red" disabled={code.length !== 4}>Continue</button>

@@ -42,6 +42,10 @@ for (const method of [
     await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
     await page.getByLabel("4-digit passcode").fill("1234");
     await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page).toHaveURL(/\/otp$/);
+    await expect(page.getByRole("alert")).toContainText("Incorrect passcode");
+    await page.getByLabel("4-digit passcode").fill("1357");
+    await page.getByRole("button", { name: "Continue" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(
       page.getByRole("heading", { name: "Merchant account overview" }),

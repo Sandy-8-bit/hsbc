@@ -147,6 +147,8 @@ function EditorContent({
   }
   return (
     <>
+      {busy && <p role="status" aria-live="polite">Saving changes, please wait...</p>}
+      {submittedPayments.isLoading && section === "transactions" && <p role="status">Loading submitted payments...</p>}
       {scenarios.length > 1 && <label>
         Published dataset
         <select
