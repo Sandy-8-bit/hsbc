@@ -394,7 +394,11 @@ p {
 .shell nav .transaction-nav-heading a { padding-right:45px; }
 .transaction-nav-heading button { position:absolute; right:6px; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:36px; height:36px; padding:0; border:0; color:white; background:transparent; }
 .transaction-nav-heading .expanded { transform:rotate(90deg); }
-.placeholder-page { color:#667085; }
+.placeholder-page { max-width:600px; padding:28px; color:#667085; background:#fff; border:1px solid #e5e7eb; border-radius:12px; }
+.placeholder-page h2 { margin:0; color:#20252c; font-size:20px; }
+.placeholder-page .workspace-loading-track { max-width:240px; }
+.placeholder-dashboard-link { display:inline-flex; margin-top:8px; padding:10px 16px; border-radius:6px; background:#a51c38; color:#fff; font-weight:600; text-decoration:none; }
+.placeholder-dashboard-link:hover { color:#fff; }
 .beneficiaries { max-width:1000px; padding:28px; background:#fff; border:1px solid #e5e7eb; border-radius:12px; box-shadow:0 4px 18px rgba(16,24,40,.05); }
 .beneficiaries-intro { display:flex; justify-content:space-between; align-items:center; gap:20px; }
 .beneficiaries-intro h2 { margin:0; font-size:20px; }

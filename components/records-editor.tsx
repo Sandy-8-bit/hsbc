@@ -138,7 +138,7 @@ export default function RecordsEditor({
           <div className="filters">
             {(Object.keys(r) as (keyof Entry)[]).map((k) => (
               <label key={k}>
-                {k === "amount" ? "Amount (paise)" : k}
+                {k === "amount" ? "Amount (cents)" : k}
                 <input
                   value={r[k]}
                   onChange={(e) =>

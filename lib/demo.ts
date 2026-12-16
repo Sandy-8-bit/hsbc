@@ -17,7 +17,7 @@ export const routes = [
 ];
 export const slug = (name: string) => name.toLowerCase().replaceAll(" ", "-");
 export const money = (paise: number) =>
-  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(
+  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
     paise / 100,
   );
 export const ref = (kind: string, i: number) =>

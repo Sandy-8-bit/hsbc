@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Home, ArrowLeftRight, Bell, Menu, LogOut, List, ChevronRight, UserCircle, Wallet, Clock3, CalendarDays, TrendingUp, Landmark, PiggyBank, ShieldCheck, CreditCard, Settings,
@@ -31,6 +31,27 @@ const navigation = [
 ];
 const groupIcons = [TrendingUp, Landmark, PiggyBank, ShieldCheck, CreditCard, Settings];
 const subscribe = () => () => {};
+function UnavailablePage() {
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setLoading(false), 5000);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <section className="placeholder-page">
+      {loading ? (
+        <div role="status"><div className="workspace-loading-track" aria-hidden="true" /><p>Loading page…</p></div>
+      ) : (
+        <div role="alert">
+          <h2>Unable to load this page</h2>
+          <p>Something went wrong. Please return to the dashboard and try again later.</p>
+          <Link className="placeholder-dashboard-link" href="/dashboard">Go to dashboard</Link>
+        </div>
+      )}
+    </section>
+  );
+}
+const displayStore = (value: string) => value.replace(/^Indigo Market\s*·\s*/i, "").replace(/^Indigo Market$/i, "");
 const outgoingPayments = [
   { beneficiary: "Supply studio", date: "14 Dec 2026", amount: 320000, approval: "Mira prepared · Rowan approved", pending: false },
   { beneficiary: "Courier collective", date: "16 Dec 2026", amount: 65000, approval: "Mira prepared · Review pending", pending: true },
@@ -56,7 +77,7 @@ function Table({
           {rows.map((r, i) => (
             <tr key={i}>
               {r.map((c, j) => (
-                <td key={j}>{typeof c === "string" ? c.replaceAll("DEMO-", "") : c}</td>
+                <td key={j}>{typeof c === "string" ? displayStore(c).replaceAll("DEMO-", "") : c}</td>
               ))}
             </tr>
           ))}
@@ -179,7 +200,7 @@ export default function Workspace({
         "Timestamp",
         "Type",
         "Method",
-        "Amount (paise)",
+        "Amount (cents)",
         "Status",
         "Description",
       ],
@@ -412,17 +433,16 @@ export default function Workspace({
           </div>
         </header>
         <main className="content">
-          <small>
+          {/* <small>
             {preview
               ? "DRAFT PREVIEW"
               : published
                 ? "PUBLISHED SCENARIO"
                 : "MERCHANT SCENARIO"}{" "}
-            &nbsp; / &nbsp; {published?.draft.name ?? "Retail scenario"} · V
-            {published?.version ?? 1}
-          </small>
+            &nbsp; / &nbsp; V{published?.version ?? 1}
+          </small> */}
           <div className="page-heading">
-          <h1>{dashboard ? "Merchant account overview" : name}</h1>
+          <h1>{dashboard ? "Account overview" : name}</h1>
           {(dashboard || ledger || report) && (
             <div className="filters">
               <label>
@@ -454,7 +474,7 @@ export default function Workspace({
           {name === "Send Payment" && beneficiaryId && <SendPayment beneficiaryId={beneficiaryId} />}
           {(dashboard || ledger) && demoPayments.isError && <p role="alert">Could not load pending payments.</p>}
           {name !== "Beneficiary Management" && [...bankingGroups, transactionGroup].some((group) => group.pages.includes(name)) && (
-            <section className="placeholder-page"><p>This page is coming soon.</p></section>
+            <UnavailablePage key={name} />
           )}
           {dashboard && (
             <>
@@ -523,8 +543,8 @@ export default function Workspace({
                         "Newest", "Oldest", "Amount descending",
                       ])}
                       {([
-                        ["Minimum INR", min, setMin],
-                        ["Maximum INR", max, setMax],
+                        ["Minimum USD", min, setMin],
+                        ["Maximum USD", max, setMax],
                       ] as const).map(([label, value, set]) => (
                         <label key={label}>
                           {label}
@@ -618,7 +638,7 @@ export default function Workspace({
                     ) : (
                       values.map(([d, v]) => (
                         <p className="row" key={d}>
-                          {d}
+                          {k === "store" ? displayStore(d) : d}
                           <b>{money(v)}</b>
                         </p>
                       ))
@@ -722,8 +742,7 @@ export default function Workspace({
             <section>
               <h2>Business profile</h2>
               <p>
-                {published?.draft.name ?? "Indigo Market"} · MER-001 ·
-                Retail
+                MER-001 · Retail
               </p>
               <p>
                 A maker prepares each request. A separate checker reviews
@@ -779,7 +798,7 @@ export default function Workspace({
                   <div><dt>Date &amp; time</dt><dd>{new Date(detail.date).toLocaleString("en-IN", {timeZone: zone, dateStyle: "medium", timeStyle: "short"})}</dd></div>
                   <div><dt>Transaction type</dt><dd>{detail.type}</dd></div>
                   <div><dt>Payment method</dt><dd>{detail.method}</dd></div>
-                  <div><dt>Store</dt><dd>{detail.store}</dd></div>
+                  <div><dt>Store</dt><dd>{displayStore(detail.store)}</dd></div>
                   <div><dt>Status</dt><dd>{detail.status}</dd></div>
                 </dl>
               </div>

@@ -27,7 +27,7 @@ export function RevenueChart({ values }: { values: [string, number][] }) {
           />
           <Tooltip formatter={(value) => money(Number(value))} />
           <Bar
-            name="Revenue (INR)"
+            name="Revenue (USD)"
             dataKey="amount"
             fill="#8e2941"
             isAnimationActive={false}

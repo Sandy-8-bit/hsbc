@@ -77,7 +77,7 @@ export default function AdminPayments({ includeSuccessful = false }: { includeSu
         <td>{payment.method}</td><td>{(payment.amount_paise / 100).toFixed(2)}</td><td><span className={`pill ${payment.status}`}>{payment.status}</span></td><td>{payment.remarks}</td>
         <td><button type="button" onClick={() => setEditing(editing.includes(payment.id) ? editing.filter((id) => id !== payment.id) : [...editing, payment.id])}>{editing.includes(payment.id) ? "Close" : "Edit"}</button></td>
       </tr>{editing.includes(payment.id) && <tr className="admin-inline-editor"><td colSpan={8}><div className="admin-inline-fields">
-        <label>Amount (INR)<input type="number" min="0.01" step="0.01" value={payment.amount_paise / 100} onChange={(event) => change(payment.id, { amount_paise: Math.round(Number(event.target.value) * 100) })} /></label>
+        <label>Amount (USD)<input type="number" min="0.01" step="0.01" value={payment.amount_paise / 100} onChange={(event) => change(payment.id, { amount_paise: Math.round(Number(event.target.value) * 100) })} /></label>
         <label>Method<select value={payment.method} onChange={(event) => change(payment.id, { method: event.target.value })}><option>IMPS</option><option>NEFT</option><option>RTGS</option></select></label>
         <label>Status<select value={payment.status} onChange={(event) => change(payment.id, { status: event.target.value })}><option>Pending</option><option>Processed</option><option>Successful</option><option>Failed</option></select></label>
         <label>Remarks<input maxLength={200} value={payment.remarks} onChange={(event) => change(payment.id, { remarks: event.target.value })} /></label>

@@ -16,7 +16,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const input = schema.safeParse(await request.json().catch(() => null));
-  if (!input.success) return Response.json({ error: "Check the amount and payment details. IMPS is limited to ₹5 lakh." }, { status: 400 });
+  if (!input.success) return Response.json({ error: "Check the amount and payment details. IMPS is limited to $500,000." }, { status: 400 });
   const db = await database();
   if (!db) return Response.json({ error: "Supabase is not configured." }, { status: 503 });
   const { data: beneficiary, error: lookupError } = await db.from("demo_beneficiaries").select("name,bank_name,account_number").eq("id", input.data.beneficiary_id).maybeSingle();

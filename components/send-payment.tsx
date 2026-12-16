@@ -39,12 +39,12 @@ export default function SendPayment({ beneficiaryId }: { beneficiaryId: string }
         <div className="payment-recipient-details"><h3>PAYING TO</h3><strong>{person.name}</strong><p>{person.nickname} · {person.bank_name}</p></div>
         <div className="payment-recipient-account"><span>ACCOUNT NUMBER</span><strong>•••• {person.account_number.slice(-4)}</strong></div>
       </div>
-      <div className="beneficiary-info payment-info"><Info size={20} aria-hidden="true" /><p><strong>Need it there quickly?</strong> Instant IMPS transfers are available up to ₹5 lakh.</p></div>
+      <div className="beneficiary-info payment-info"><Info size={20} aria-hidden="true" /><p><strong>Need it there quickly?</strong> Instant IMPS transfers are available up to $500,000.</p></div>
       <form className="beneficiary-account-fields payment-form" onSubmit={async (event) => {
         event.preventDefault();
         const paise = Math.round(Number(amount) * 100);
         if (!Number.isSafeInteger(paise) || paise <= 0 || (method === "IMPS" && paise > 50000000)) {
-          setError("Enter a valid amount. IMPS is limited to ₹5 lakh."); return;
+          setError("Enter a valid amount. IMPS is limited to $500,000."); return;
         }
         const form = new FormData(event.currentTarget);
         setSaving(true); setError("");
@@ -55,8 +55,8 @@ export default function SendPayment({ beneficiaryId }: { beneficiaryId: string }
           router.push("/transactions");
         } catch (err) { setError(err instanceof Error ? err.message : "Could not save payment."); setSaving(false); }
       }}>
-        <label className="payment-field">Amount <span className="payment-amount-input"><span aria-hidden="true">₹</span><input aria-label="Amount in rupees" type="number" min="0.01" step="0.01" placeholder="0.00" value={amount} onChange={(event) => setAmount(event.target.value)} required /></span></label>
-        <fieldset className="payment-methods"><legend>Payment method</legend><div className="payment-method-grid">{[{ name: "IMPS", description: "Instant · up to ₹5 lakh" }, { name: "NEFT", description: "Electronic transfer" }, { name: "RTGS", description: "Real-time transfer" }].map((option) => <label className={method === option.name ? "payment-method selected" : "payment-method"} key={option.name}><input type="radio" name="method" value={option.name} checked={method === option.name} onChange={() => setMethod(option.name)} /><span><strong>{option.name}</strong><small>{option.description}</small></span></label>)}</div></fieldset>
+        <label className="payment-field">Amount <span className="payment-amount-input"><span aria-hidden="true">$</span><input aria-label="Amount in dollars" type="number" min="0.01" step="0.01" placeholder="0.00" value={amount} onChange={(event) => setAmount(event.target.value)} required /></span></label>
+        <fieldset className="payment-methods"><legend>Payment method</legend><div className="payment-method-grid">{[{ name: "IMPS", description: "Instant · up to $500,000" }, { name: "NEFT", description: "Electronic transfer" }, { name: "RTGS", description: "Real-time transfer" }].map((option) => <label className={method === option.name ? "payment-method selected" : "payment-method"} key={option.name}><input type="radio" name="method" value={option.name} checked={method === option.name} onChange={() => setMethod(option.name)} /><span><strong>{option.name}</strong><small>{option.description}</small></span></label>)}</div></fieldset>
         <label className="payment-field">Remarks <span className="payment-optional">Optional</span><input name="remarks" placeholder="Add a note for this payment" maxLength={200} /></label>
         <p className="payment-demo-note"><ShieldCheck size={17} aria-hidden="true" /> This creates a pending demo payment; no money is transferred.</p>
         {error && <p role="alert" className="beneficiary-error">{error}</p>}
